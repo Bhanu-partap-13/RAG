@@ -1,0 +1,17 @@
+.litmus/
+.claude/
+.github/hooks/
+
+# Environment variables
+.env
+
+# Virtual environments
+litmus/
+venv/
+.venv/
+env/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
