@@ -93,3 +93,26 @@ def create_patient(patient: Patient):
 
 @app.put('/edit/{patient_id}')
 def update_patient(patient_id: str, patient_update: PatientUpdate)
+
+    data = load_data()
+    #I am having an data utility function that will read the data from the JSON file
+    # ab check lagange kya jo patient_id h wo data main h ya nhi
+    if patient_id not in data:
+        raise HTTPException(status_code=404, detail='Patient not found')
+
+    existing_patient_info = data[patient_id]
+    #isme ek object ko dictionary main convert kr rhe h
+    updated_patient_info = patient_update.model_dump(exclude_unset=True)
+    # ye krta kya h?? basically only the fields which are set to true will only 
+    for key, value in updated_patient_info.items():
+        existing_patient_info[key] = value   
+    #ab hum is dictionary ka pydantic object banayenge jisse ek naya pydantic process bnega and us object ke pass updated bmi and verdict honge hmare weight and height ke according
+    existing_patient_info['id'] = patient_id
+    patient_pydantic_object = Patient(**existing_patient_info)
+    #abhi object bna gya and fir se dictionary bnanai h ab
+    existing_patient_info = patient_pydantic_object.model_dump(exclude='id')
+    # This above loop is responsible for updating the key, value pairs of existing patients
+    # into the existing data 
+    data[patient_id] = existing_patient_info 
+
+    save_data(data)
