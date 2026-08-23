@@ -1,14 +1,11 @@
 {
     "P001": {
-        "id": "P001",
-        "name": "string",
-        "city": "string",
-        "age": 0,
+        "name": "bhanu",
+        "city": "ratia",
+        "age": 20,
         "gender": "male",
-        "height": 1.0,
-        "weight": 1.0,
-        "bmi": 1.0,
-        "verdict": "underweight"
+        "height": 8.1,
+        "weight": 82.0
     },
     "P002": {
         "name": "string",

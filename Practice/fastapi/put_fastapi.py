@@ -1,9 +1,9 @@
 import json
 import uuid
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Optional
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field, computed_field, Optional
+from pydantic import BaseModel, Field, computed_field
 
 # Literal is used that we can only take input mention in teh array/literal
 # Annotated is used when we have to give more information regarding the variable like (data_type, the information regarding that variable)
@@ -16,20 +16,21 @@ from pydantic import BaseModel, Field, computed_field, Optional
 app = FastAPI()
 # app is the object of FastAPI class
 class Patient(BaseModel):
-    name: str = Annotated(..., description="Name of the patient")
-    city: str = Annotated(..., description="City of the patient")
-    age: int = Annotated(..., description="Age of the patient")
-    gender: Literal['male', 'female', 'other'] = Annotated(..., description="Gender of Patient")
-    height: float = Annotated(..., gt=0, description="Height of Patient in meters")
-    weight: float = Annotated(..., gt=0, description="Weight of Patient in kg")
+    id: Annotated[str, Field(..., description="ID of the patient")]
+    name: Annotated[str, Field(..., description="Name of the patient")]
+    city: Annotated[str, Field(..., description="City of the patient")]
+    age: Annotated[int, Field(..., gt=0, lt=120, description="Age of the patient")]
+    gender: Annotated[Literal['male', 'female', 'other'], Field(..., description="Gender of Patient")]
+    height: Annotated[float, Field(..., gt=0, description="Height of Patient in meters")]
+    weight: Annotated[float, Field(..., gt=0, description="Weight of Patient in kg")]
 
 class PatientUpdate(BaseModel):
-    name: Annotated(Optional[str], description="Name of the patient")
-    city: Annotated(Optional[str], description="City of the patient")
-    age: Annotated(Optional[int], description="Age of the patient")
-    gender: Annotated(Optional[Literal['male', 'female', 'other']], description="Gender of Patient")
-    height: Annotated(Optional[float], gt=0, description="Height of Patient in meters")
-    weight: Annotated(Optional[float], gt=0, description="Weight of Patient in kg")
+    name: Annotated[Optional[str], Field(default=None, description="Name of the patient")]
+    city: Annotated[Optional[str], Field(default=None, description="City of the patient")]
+    age: Annotated[Optional[int], Field(default=None, gt=0, description="Age of the patient")]
+    gender: Annotated[Optional[Literal['male', 'female', 'other']], Field(default=None, description="Gender of Patient")]
+    height: Annotated[Optional[float], Field(default=None, gt=0, description="Height of Patient in meters")]
+    weight: Annotated[Optional[float], Field(default=None, gt=0, description="Weight of Patient in kg")]
 
 
     @computed_field
@@ -92,7 +93,7 @@ def create_patient(patient: Patient):
     return JSONResponse(status_code=201, content={"message": "Patient created successfully","id": new_id})
 
 @app.put('/edit/{patient_id}')
-def update_patient(patient_id: str, patient_update: PatientUpdate)
+def update_patient(patient_id: str, patient_update: PatientUpdate):
 
     data = load_data()
     #I am having an data utility function that will read the data from the JSON file
@@ -116,3 +117,5 @@ def update_patient(patient_id: str, patient_update: PatientUpdate)
     data[patient_id] = existing_patient_info 
 
     save_data(data)
+
+    return JSONResponse(status_code=200, content={'message' : 'Patient Updated'})
