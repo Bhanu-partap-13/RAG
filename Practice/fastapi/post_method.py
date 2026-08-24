@@ -15,6 +15,11 @@ class Patient(BaseModel):
     height: float = Field(..., gt=0, description="Height of Patient in meters")
     weight: float = Field(..., gt=0, description="Weight of Patient in kg")
 
+class Patient_update(BaseModel):
+    name: Annotated[str, Field(..., description="Name of the patient")]
+    city: Annotated[str, Field(..., description="Name of the city")]
+    gender: Annotated[Literal['male', 'female', 'other', 'gay'], Field(..., description="gender")]
+
     @computed_field
     @property
     def bmi(self) -> float:
